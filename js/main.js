@@ -77,7 +77,9 @@
   };
   const set = (patch) => { app = { ...app, ...patch }; };
   const language = () => words.find(app.language);
-  const says = () => copy.forMode(app.mode, language(), app.local);
+  const says = () => copy.forMode(app.mode, language(), app.local, Boolean(app.micHandle));
+  /** True on a phone or tablet, where the speech service needs the microphone to itself. Read when asked, not once. */
+  const alone = () => share.startsAlone({ handheld: root.matchMedia('(pointer: coarse)').matches });
 
   const hands = controls.create({
     surface: at('sky'),
@@ -162,6 +164,12 @@
         handle.close();
         return;
       }
+      if (wanted === 'words' && alone()) { // only the permission was needed: no meter, so words are heard from the start
+        handle.close();
+        set({ mode: 'words' });
+        showReady();
+        return;
+      }
       handle.onEnded(() => { if (app.micHandle === handle) micProblem('ended'); });
       set({ micHandle: handle, mode: wanted });
       beginListening();
@@ -210,7 +218,7 @@
     const status = await speech.localStatus(language().tag);
     if (app.state !== 'choosing') return;
     set({ localStatus: status, local: status === 'available' });
-    if (app.micHandle && app.calibration) {
+    if (app.micHandle && app.calibration && !alone()) {
       set({ mode: 'words' });
       showReady();
     } else {

@@ -32,5 +32,13 @@
     return { watch: { voiced, proven: false }, deaf: voiced >= VOICE_SECONDS };
   }
 
-  return Object.freeze({ VOICE_SECONDS, createWatch, watchStep });
+  /**
+   * Whether word play should run without the meter from the first moment of a flight.
+   * A handheld's speech service will not share the microphone, and waiting for the watch above to notice
+   * costs the player the opening seconds: short words add up to VOICE_SECONDS slowly.
+   * @param {{handheld?: boolean}} [device]
+   */
+  const startsAlone = (device) => Boolean(device && device.handheld);
+
+  return Object.freeze({ VOICE_SECONDS, createWatch, watchStep, startsAlone });
 });

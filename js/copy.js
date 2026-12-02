@@ -37,7 +37,7 @@
     switchTo: 'Try the microphone',
   });
 
-  function wordPlay(language, local) {
+  function wordPlay(language, local, canClap) {
     const say = words.examples(language.code);
     return {
       label: `Words, ${language.name}`,
@@ -47,7 +47,8 @@
       how: [
         `Say ${quote(say.up)}, ${quote(say.down)}, ${quote(say.left)} or ${quote(say.right)} once. The lantern keeps going that way.`,
         `Say ${quote(say.stop)} to hold it where it is.`,
-        'Clap once to clear the nearest storm cloud.',
+        ...(canClap ? ['Clap once to clear the nearest storm cloud.'] : []), // no meter, no clap
+
         `Every ${world.BLAST_EVERY} stars earns a blast. Say ${quote(say.blast)} to clear the whole sky.`,
       ],
       rise: `Say ${quote(say.up)} or ${quote(say.down)} once and it keeps going. Say ${quote(say.stop)} to hold still.`,
@@ -57,9 +58,12 @@
     };
   }
 
-  /** @param {string} mode 'mic' (humming), 'words' or 'space' (keys or touch) */
-  function forMode(mode, language, local) {
-    if (mode === 'words') return wordPlay(language, local);
+  /**
+   * @param {string} mode 'mic' (humming), 'words' or 'space' (keys or touch)
+   * @param {boolean} canClap in word play, whether the meter is on to hear a clap
+   */
+  function forMode(mode, language, local, canClap) {
+    if (mode === 'words') return wordPlay(language, local, canClap);
     return mode === 'space' ? HANDS : HUM;
   }
 

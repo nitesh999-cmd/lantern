@@ -52,6 +52,31 @@ test('once any words have come back, sharing works and is never doubted again', 
   assert.equal(later.deaf, false);
 });
 
+test('a handheld runs word play without the meter from the first moment', () => {
+  assert.equal(share.startsAlone({ handheld: true }), true);
+});
+
+test('a computer keeps the meter, and so the clap, in word play', () => {
+  assert.equal(share.startsAlone({ handheld: false }), false);
+});
+
+test('a device nothing is known about keeps the meter and leaves it to the watch', () => {
+  assert.equal(share.startsAlone({}), false);
+  assert.equal(share.startsAlone(undefined), false);
+});
+
+test('short words spread over a flight take many seconds to trip the watch, which is why a handheld skips it', () => {
+  const word = { seconds: 0.25, every: 2.5 };
+  let watch = share.createWatch();
+  let trippedAt = null;
+  for (let t = 0; t < 60 && trippedAt === null; t += FRAME) {
+    const out = share.watchStep(watch, t % word.every < word.seconds ? VOICE : QUIET);
+    watch = out.watch;
+    if (out.deaf) trippedAt = t;
+  }
+  assert.ok(trippedAt > 5, `the watch tripped after ${trippedAt} s`);
+});
+
 test('the watch is replaced, never edited in place', () => {
   const start = Object.freeze(share.createWatch());
   const out = share.watchStep(start, Object.freeze({ ...VOICE }));
