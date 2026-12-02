@@ -42,19 +42,57 @@ test('in word play the lantern hovers in place when nobody speaks', () => {
   assert.equal(start.lantern.y, world.rowY(world.START_ROW));
 });
 
-test('each word moves the lantern exactly one step and it glides there', () => {
+test('a word followed by "stop" moves the lantern exactly one step, and it glides there', () => {
   const start = fresh();
-  const up = settle(world.step(start, say('up'), FRAME));
-  assert.ok(Math.abs(up.lantern.y - world.rowY(world.START_ROW - 1)) < 1);
-  const down = settle(world.step(start, say('down'), FRAME));
-  assert.ok(Math.abs(down.lantern.y - world.rowY(world.START_ROW + 1)) < 1);
-  const right = settle(world.step(start, say('right'), FRAME));
-  assert.ok(Math.abs(right.lantern.x - world.colX(world.START_COL + 1, 1280)) < 1);
-  const left = settle(world.step(start, say('left'), FRAME));
-  assert.ok(Math.abs(left.lantern.x - world.colX(world.START_COL - 1, 1280)) < 1);
+  const once = (word) => settle(world.step(world.step(start, say(word), FRAME), say('stop'), FRAME));
+  assert.ok(Math.abs(once('up').lantern.y - world.rowY(world.START_ROW - 1)) < 1);
+  assert.ok(Math.abs(once('down').lantern.y - world.rowY(world.START_ROW + 1)) < 1);
+  assert.ok(Math.abs(once('right').lantern.x - world.colX(world.START_COL + 1, 1280)) < 1);
+  assert.ok(Math.abs(once('left').lantern.x - world.colX(world.START_COL - 1, 1280)) < 1);
 
   const oneFrame = world.step(start, say('up'), FRAME);
   assert.ok(oneFrame.lantern.y < start.lantern.y && oneFrame.lantern.y > world.rowY(world.START_ROW - 1));
+});
+
+test('one word keeps the lantern moving: a further step every STEP_EVERY seconds', () => {
+  const going = world.step(fresh(), say('down'), FRAME);
+  assert.equal(going.lantern.row, world.START_ROW + 1);
+  assert.equal(going.lantern.heading, 'down');
+  assert.equal(fly(going, QUIET, world.STEP_EVERY * 0.5, empty).lantern.row, world.START_ROW + 1);
+  assert.equal(fly(going, QUIET, world.STEP_EVERY * 1.5, empty).lantern.row, world.START_ROW + 2);
+  assert.equal(fly(going, QUIET, world.STEP_EVERY * 2.5, empty).lantern.row, world.START_ROW + 3);
+});
+
+test('"stop" holds the lantern where it is', () => {
+  const going = fly(world.step(fresh(), say('down'), FRAME), QUIET, 0.1, empty);
+  const held = world.step(going, say('stop'), FRAME);
+  assert.equal(held.lantern.heading, null);
+  const later = fly(held, QUIET, 3, empty);
+  assert.equal(later.lantern.row, world.START_ROW + 1);
+  assert.ok(Math.abs(later.lantern.y - world.rowY(world.START_ROW + 1)) < 1);
+});
+
+test('a new direction replaces the old one', () => {
+  const turned = world.step(world.step(fresh(), say('down'), FRAME), say('right'), FRAME);
+  assert.equal(turned.lantern.heading, 'right');
+  const later = fly(turned, QUIET, world.STEP_EVERY * 1.5, empty);
+  assert.equal(later.lantern.row, world.START_ROW + 1);
+  assert.equal(later.lantern.col, world.START_COL + 2);
+});
+
+test('the lantern stops by itself at the edge of the sky', () => {
+  const later = fly(world.step(fresh(), say('up'), FRAME), QUIET, world.STEP_EVERY * 6, empty);
+  assert.equal(later.lantern.row, 0);
+  assert.equal(later.lantern.heading, null);
+  assert.ok(Math.abs(later.lantern.y - world.CEILING) < 1);
+});
+
+test('"stop" with nothing moving, and a fresh flight, leave the lantern still', () => {
+  const start = fresh();
+  assert.equal(start.lantern.heading, null);
+  const still = fly(world.step(start, say('stop'), FRAME), QUIET, 2, empty);
+  assert.equal(still.lantern.row, world.START_ROW);
+  assert.equal(still.lantern.col, world.START_COL);
 });
 
 test('a spoken move lands quickly: nearly all of the way within a fifth of a second', () => {
@@ -157,7 +195,7 @@ test('word play never changes the world it was given, and replays exactly', () =
 });
 
 test('when the window changes width the lantern keeps its column', () => {
-  const moved = settle(world.step(fresh(), say('right', 'right'), FRAME));
+  const moved = settle(world.step(fresh(), say('right', 'right', 'stop'), FRAME));
   const resized = fly(moved, { lift: 0, clap: false, w: 1600 }, 1.5, empty);
   assert.equal(resized.lantern.col, world.START_COL + 2);
   assert.ok(Math.abs(resized.lantern.x - world.colX(world.START_COL + 2, 1600)) < 1);

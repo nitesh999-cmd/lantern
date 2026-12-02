@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const words = require('../js/words.js');
 const vocab = require('../js/vocab.js');
 
-const COMMANDS = ['up', 'down', 'left', 'right', 'blast'];
+const COMMANDS = ['up', 'down', 'left', 'right', 'blast', 'stop'];
 const CODES = ['en', 'te', 'hi', 'zh', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'];
 const heard = (text, code = 'en') => words.commandsIn(text, code);
 
@@ -59,6 +59,16 @@ test('English phrases, capitals, punctuation and longer forms all work', () => {
   assert.deepEqual(heard('bright'), ['blast']);
   assert.deepEqual(heard('hello lantern how are you'), []);
   assert.deepEqual(heard(''), []);
+});
+
+test('"stop" is a command of its own, in English and in the chosen language', () => {
+  assert.deepEqual(heard('stop'), ['stop']);
+  assert.deepEqual(heard('up stop'), ['up', 'stop']);
+  assert.deepEqual(heard('Stopped.'), ['stop']);
+  assert.deepEqual(heard('ఆగు', 'te'), ['stop']);
+  assert.deepEqual(heard('रुको', 'hi'), ['stop']);
+  assert.deepEqual(heard('stop', 'te'), ['stop']);
+  assert.deepEqual(heard('停下', 'zh'), ['stop']);
 });
 
 test('short words are matched whole, so "upset" is not "up"', () => {

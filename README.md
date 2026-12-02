@@ -8,9 +8,10 @@ You can also play with spoken words in eleven languages, or with the space bar o
 ## Three ways to play
 
 - **Humming.** Hum, sing or whistle to rise. Go quiet to sink. Clap once to clear the nearest storm cloud.
-- **Words.** Say the words for up, down, left and right in your language. Every 10 stars earns a blast; say the blast
-  word to clear the whole sky. Languages: English, Telugu, Hindi, Mandarin Chinese, Spanish, French, Arabic, Bengali,
-  Portuguese, Russian and Urdu. This needs a browser with speech recognition built in (Chrome, Edge or Safari).
+- **Words.** Say the word for up, down, left or right once and the lantern keeps going that way, a step at a time.
+  Say the word for stop to hold it where it is. Every 10 stars earns a blast; say the blast word to clear the whole sky.
+  Languages: English, Telugu, Hindi, Mandarin Chinese, Spanish, French, Arabic, Bengali, Portuguese, Russian and Urdu.
+  This needs a browser with speech recognition built in (Chrome, Edge or Safari).
 - **Space bar or touch.** Hold to rise, let go to sink, and one quick tap clears the nearest storm cloud.
   The microphone stays off.
 
@@ -24,14 +25,17 @@ You can also play with spoken words in eleven languages, or with the space bar o
 
 ## What has and has not been tested
 
-- 67 unit tests cover the rules, the sound handling, the word matching and microphone sharing.
+- 73 unit tests cover the rules, the sound handling, the word matching and microphone sharing.
 - Humming and space-bar or touch play have been played in Chrome on a computer and on an Android phone.
-- Word play has been played with a real voice in English in Chrome on a computer. It responds, with a short delay that
-  comes from the browser's speech service.
-- Word play on an Android phone did not respond at first: the phone gave the microphone to the game's sound meter and
-  silence to the speech service. The meter now lets go of the microphone when it hears a voice but no words come back.
-  That fix is not yet confirmed on a phone. Once the meter lets go, a clap can no longer clear a storm cloud.
-- Not yet tested: the non-English word lists by people who speak those languages.
+- Word play has been played with a real voice in English in Chrome on a computer and on an Android phone. It responds,
+  with a delay that comes from the browser's speech service.
+- On an Android phone word play did not respond at first: the phone gave the microphone to the game's sound meter and
+  silence to the speech service. The meter now lets go of the microphone when it hears a voice but no words come back,
+  and that fix has been confirmed on a phone. Once the meter lets go, a clap can no longer clear a storm cloud.
+- Word play used to move one step per word. Speech services drop repeated words and answer late, so that was slow and
+  frustrating. One word now keeps the lantern moving until "stop". This rule is new and has only been tested with a
+  stand-in voice so far; expect "stop" to land a step or two late.
+- Not yet tested: the non-English word lists, including the new stop words, by people who speak those languages.
 
 If a word is missed in word play, the "Heard" line on screen shows what the browser heard.
 

@@ -50,12 +50,15 @@
   const PULSE_SPEED = 900;
   const PULSE_REACH = 460;
 
-  // Word play: the lantern moves one step per word, on a grid of rows and columns.
+  // Word play: the lantern moves on a grid of rows and columns. A spoken direction moves it one step at once
+  // and then keeps it going that way, a step at a time, until "stop", another direction or the edge of the sky.
   const ROWS = 7;
   const COLS = 5;
   const START_ROW = 3;
   const START_COL = 1;
   const STEP_EASE = 0.08; // seconds; short, so a spoken move is nearly done within a fifth of a second
+  const STEP_EVERY = 0.6; // seconds between steps while the lantern keeps going
+  const DIRECTIONS = Object.freeze(['up', 'down', 'left', 'right']);
 
   // The blast: clears the whole sky. Earned with stars, in word play only.
   const BLAST_EVERY = 10;
@@ -97,7 +100,7 @@
   function createWorld({ w, seed, control }) {
     const steps = control === 'steps';
     const place = steps
-      ? { x: colX(START_COL, w), y: rowY(START_ROW), row: START_ROW, col: START_COL }
+      ? { x: colX(START_COL, w), y: rowY(START_ROW), row: START_ROW, col: START_COL, heading: null, stepIn: 0 }
       : { x: lanternX(w), y: H * 0.45 };
     return {
       control: steps ? 'steps' : 'float',
@@ -138,9 +141,31 @@
     return move === 'right' ? { ...lantern, col: Math.min(COLS - 1, lantern.col + 1) } : lantern;
   };
 
-  /** Word play: each spoken move shifts the lantern one row or column, and it glides there. */
+  /** After a step that way, keep going only if there is still sky ahead. */
+  function headed(lantern, direction) {
+    const ahead = shifted(lantern, direction);
+    const hasRoom = ahead.row !== lantern.row || ahead.col !== lantern.col;
+    return { ...lantern, heading: hasRoom ? direction : null };
+  }
+
+  /** One spoken word: "stop" holds the lantern; a direction moves it one step now and keeps it going. */
+  function told(lantern, word) {
+    if (word === 'stop') return { ...lantern, heading: null };
+    if (!DIRECTIONS.includes(word)) return lantern;
+    return { ...headed(shifted(lantern, word), word), stepIn: STEP_EVERY };
+  }
+
+  /** Between words the lantern keeps stepping the way it was last told. */
+  function carriedOn(lantern, dt) {
+    if (!lantern.heading) return lantern;
+    const stepIn = lantern.stepIn - dt;
+    if (stepIn > 0) return { ...lantern, stepIn };
+    return { ...headed(shifted(lantern, lantern.heading), lantern.heading), stepIn: stepIn + STEP_EVERY };
+  }
+
+  /** Word play: spoken words steer the lantern from cell to cell, and it glides between them. */
   function stepLantern(lantern, moves, w, dt) {
-    const aimed = moves.reduce(shifted, lantern);
+    const aimed = carriedOn(moves.reduce(told, lantern), dt);
     const ease = 1 - Math.exp(-dt / STEP_EASE);
     const y = aimed.y + (rowY(aimed.row) - aimed.y) * ease;
     return {
@@ -379,7 +404,7 @@
   }
 
   return Object.freeze({
-    ROWS, COLS, START_ROW, START_COL, BLAST_EVERY, BLAST_MAX, rowY, colX,
+    ROWS, COLS, START_ROW, START_COL, STEP_EVERY, BLAST_EVERY, BLAST_MAX, rowY, colX,
     H, CEILING, FLOOR, FLAMES, MAX_STEP, HOVER_LIFT: GRAVITY / LIFT_POWER, CALM_START, ENTRY_ZONE, CLOUD_GAP, PULSE_RECHARGE, LANTERN_R,
     busyness,
     scrollSpeed,

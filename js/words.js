@@ -1,5 +1,5 @@
 /*
- * Lantern: turning heard text into commands (up, down, left, right, blast).
+ * Lantern: turning heard text into commands (up, down, left, right, blast, stop).
  * Pure functions only, so the same file runs in the browser and under `node --test`.
  */
 (function (root, factory) {
@@ -13,7 +13,7 @@
 })(typeof self !== 'undefined' ? self : this, function (vocab) {
   'use strict';
 
-  const COMMANDS = ['up', 'down', 'left', 'right', 'blast'];
+  const COMMANDS = ['up', 'down', 'left', 'right', 'blast', 'stop'];
   const PREFIX_FROM = 4; // words this long also match longer forms: "down" hears "downwards"
   const NO_SPACES = /[㐀-鿿]/; // Chinese is written without spaces between words
 

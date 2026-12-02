@@ -45,12 +45,12 @@
         ? `Listening for ${language.english} on this device. Nothing is sent online.`
         : `Listening for ${language.english} through your browser's online speech service, and only while a flight is on.`,
       how: [
-        `Say ${quote(say.up)} to rise one step and ${quote(say.down)} to sink one step.`,
-        `Say ${quote(say.left)} or ${quote(say.right)} to move across the sky.`,
+        `Say ${quote(say.up)}, ${quote(say.down)}, ${quote(say.left)} or ${quote(say.right)} once. The lantern keeps going that way.`,
+        `Say ${quote(say.stop)} to hold it where it is.`,
         'Clap once to clear the nearest storm cloud.',
         `Every ${world.BLAST_EVERY} stars earns a blast. Say ${quote(say.blast)} to clear the whole sky.`,
       ],
-      rise: `Say ${quote(say.up)}, ${quote(say.down)}, ${quote(say.left)} or ${quote(say.right)}.`,
+      rise: `Say ${quote(say.up)} or ${quote(say.down)} once and it keeps going. Say ${quote(say.stop)} to hold still.`,
       pulse: 'Clap to clear the nearest storm cloud.',
       blast: `Blast ready. Say ${quote(say.blast)} to clear the whole sky.`,
       switchTo: 'Change language',
