@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  const { sound, world, mic, paint, words, speech, voice, controls, copy, hud } = root.Lantern;
+  const { sound, world, mic, paint, words, speech, voice, share, controls, copy, hud } = root.Lantern;
   const doc = root.document;
 
   const LISTEN_SECONDS = 3;
@@ -73,7 +73,7 @@
     local: false, localStatus: 'unknown', readings: [], listened: 0, grace: 0, blastHintUntil: 0, wake: null,
     game: null, idle: { ...world.createWorld({ w: 1280, seed: 1 }), nextStar: Infinity, nextCloud: Infinity },
     width: 1280, portrait: false, trackPx: 0, best: loadBest(), clock: 0, lastFrame: 0, frozen: false,
-    meter: { bar: 0, peak: 0 }, said: 1000,
+    meter: { bar: 0, peak: 0 }, said: 1000, sharing: share.createWatch(),
   };
   const set = (patch) => { app = { ...app, ...patch }; };
   const language = () => words.find(app.language);
@@ -255,7 +255,7 @@
     const seed = (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
     hands.reset();
     set({
-      state: 'flying', grace: 0, blastHintUntil: 0,
+      state: 'flying', grace: 0, blastHintUntil: 0, sharing: share.createWatch(),
       game: world.createWorld({ w: app.width, seed, control: app.mode === 'words' ? 'steps' : 'float' }),
     });
     if (app.mode === 'words') talk.begin(app.language, app.local);
@@ -305,7 +305,7 @@
   function resume() {
     if (app.state !== 'paused') return;
     if (app.micHandle) app.micHandle.wake();
-    set({ state: 'flying', grace: RESUME_GRACE });
+    set({ state: 'flying', grace: RESUME_GRACE, sharing: share.createWatch() });
     if (app.mode === 'words') talk.begin(app.language, app.local);
     keepAwake(true);
     show(null);
@@ -320,6 +320,14 @@
     const heard = sound.hear(app.ear, reading, dt);
     set({ ear: heard.ear });
     return { lift: app.mode === 'mic' ? heard.lift : byHand.lift, clap: heard.clap || byHand.clap, ...spoken, ...reading };
+  }
+
+  /** Word play on a phone that cannot share its microphone: the meter hears a voice but no words come back. */
+  function watchSharing(heard, dt) {
+    const voiced = Boolean(app.calibration) && heard.rms > app.calibration.humOn;
+    const out = share.watchStep(app.sharing, { voiced, heard: Boolean(talk.status().heard), dt });
+    set({ sharing: out.watch });
+    if (out.deaf) wordTrouble('no-sound'); // closes the meter and starts listening again
   }
 
   function meterFrom(heard, dt) {
@@ -393,6 +401,7 @@
     const heard = hearInput(dt);
     set({ meter: meterFrom(heard, dt) });
     if (app.state === 'listening') keepListening(heard.rms, dt);
+    if (app.state === 'flying' && app.mode === 'words' && app.micHandle) watchSharing(heard, dt);
     if (FLIGHT_STATES.includes(app.state)) fly(heard, dt);
     else if (app.state !== 'paused') driftIdle(dt);
     const game = app.game;

@@ -55,7 +55,7 @@
   const COLS = 5;
   const START_ROW = 3;
   const START_COL = 1;
-  const STEP_EASE = 0.16;
+  const STEP_EASE = 0.08; // seconds; short, so a spoken move is nearly done within a fifth of a second
 
   // The blast: clears the whole sky. Earned with stars, in word play only.
   const BLAST_EVERY = 10;

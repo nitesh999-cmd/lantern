@@ -24,10 +24,14 @@ You can also play with spoken words in eleven languages, or with the space bar o
 
 ## What has and has not been tested
 
-- 60 unit tests cover the rules, the sound handling and the word matching.
-- Humming has been played with a real microphone in Chrome on a computer.
-- Not yet tested: real voices in word play (it was tested with a stand-in speech service), the non-English word lists by
-  people who speak those languages, and a real phone.
+- 67 unit tests cover the rules, the sound handling, the word matching and microphone sharing.
+- Humming and space-bar or touch play have been played in Chrome on a computer and on an Android phone.
+- Word play has been played with a real voice in English in Chrome on a computer. It responds, with a short delay that
+  comes from the browser's speech service.
+- Word play on an Android phone did not respond at first: the phone gave the microphone to the game's sound meter and
+  silence to the speech service. The meter now lets go of the microphone when it hears a voice but no words come back.
+  That fix is not yet confirmed on a phone. Once the meter lets go, a clap can no longer clear a storm cloud.
+- Not yet tested: the non-English word lists by people who speak those languages.
 
 If a word is missed in word play, the "Heard" line on screen shows what the browser heard.
 
@@ -44,7 +48,7 @@ Then open http://localhost:8642.
 Tests (Node 20 or newer):
 
 ```
-node --test tests/world.test.js tests/steps.test.js tests/sound.test.js tests/words.test.js
+node --test tests/world.test.js tests/steps.test.js tests/sound.test.js tests/words.test.js tests/share.test.js
 ```
 
 ## How it was made

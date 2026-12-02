@@ -57,6 +57,14 @@ test('each word moves the lantern exactly one step and it glides there', () => {
   assert.ok(oneFrame.lantern.y < start.lantern.y && oneFrame.lantern.y > world.rowY(world.START_ROW - 1));
 });
 
+test('a spoken move lands quickly: nearly all of the way within a fifth of a second', () => {
+  const start = fresh();
+  const after = fly(world.step(start, say('up'), FRAME), QUIET, 0.2, empty);
+  const whole = start.lantern.y - world.rowY(world.START_ROW - 1);
+  const done = (start.lantern.y - after.lantern.y) / whole;
+  assert.ok(done >= 0.9, `only ${Math.round(done * 100)}% of the step is done after 0.2 seconds`);
+});
+
 test('several words in one breath all count', () => {
   const moved = world.step(fresh(), say('up', 'up', 'right'), FRAME);
   assert.equal(moved.lantern.row, world.START_ROW - 2);
