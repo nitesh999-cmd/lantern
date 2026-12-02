@@ -1,0 +1,432 @@
+/* Lantern: a paper lantern at dusk. Indigo night, rose afterglow, cream paper, amber light. */
+:root {
+  --night: #12143a;
+  --ink: #1d2050;
+  --paper: #fbf1dc;
+  --paper-soft: rgba(251, 241, 220, 0.74);
+  --paper-faint: rgba(251, 241, 220, 0.18);
+  --amber: #ffb765;
+  --display: Gabriola, "Snell Roundhand", "Sitka Display", "Palatino Linotype", Palatino, Georgia, serif;
+  --text: Candara, "Avenir Next", "Segoe UI", Roboto, "Trebuchet MS", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--night);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  color: var(--paper);
+  font: 400 1.125rem/1.5 var(--text);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+#sky {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* a finger on the sky plays the game instead of scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Score and flame, shown only while a flight is on screen. */
+.hud {
+  position: fixed;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.1rem 1.6rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+body[data-state="flying"] .hud,
+body[data-state="ending"] .hud,
+body[data-state="paused"] .hud,
+body[data-state="over"] .hud { opacity: 1; }
+
+.hud p { margin: 0; }
+
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 14px rgba(18, 20, 58, 0.7);
+}
+
+.tally-star {
+  width: 1.15rem;
+  height: 1.15rem;
+  background: #fff6d2;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+.best {
+  padding-top: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--paper-soft);
+}
+
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.flames {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.35rem 0.2rem 0;
+}
+
+/* Blasts in hand: small four-point bursts, lit when ready. */
+.blasts {
+  display: flex;
+  gap: 0.5rem;
+  padding-right: 0.1rem;
+}
+
+.blasts i {
+  width: 1rem;
+  height: 1rem;
+  background: #fff6d2;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  transition: opacity 0.4s;
+}
+
+.blasts i.out { opacity: 0.22; }
+
+.flames i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0 50% 50% 50%;
+  transform: rotate(45deg);
+  background: var(--amber);
+  box-shadow: 0 0 12px rgba(255, 183, 101, 0.85);
+  transition: background 0.4s, box-shadow 0.4s;
+}
+
+.flames i.out {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(251, 241, 220, 0.4);
+}
+
+/* Sound level meter, on screen at all times. */
+.meter {
+  position: fixed;
+  left: 1.6rem;
+  bottom: 1.3rem;
+  pointer-events: none;
+}
+
+.meter-track {
+  position: relative;
+  width: 0.5rem;
+  height: 7rem;
+  border-radius: 1rem;
+  background: var(--paper-faint);
+}
+
+.meter-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  background: linear-gradient(to top, var(--paper), var(--amber));
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.meter-peak {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--paper);
+}
+
+.meter-line {
+  position: absolute;
+  left: -0.3rem;
+  bottom: 0;
+  width: 1.1rem;
+  height: 1px;
+  background: var(--paper-soft);
+}
+
+.meter-line em {
+  position: absolute;
+  left: 1.45rem;
+  top: -0.7em;
+  font-size: 0.8rem;
+  font-style: normal;
+  line-height: 1.4;
+  color: var(--paper-soft);
+  text-shadow: 0 1px 8px rgba(18, 20, 58, 0.9);
+}
+
+.meter-label + .meter-label {
+  margin-top: 0.1rem;
+  max-width: 19rem;
+  color: var(--paper);
+}
+
+.meter-label {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  color: var(--paper-soft);
+  text-shadow: 0 1px 8px rgba(18, 20, 58, 0.9);
+}
+
+[hidden] { display: none !important; }
+
+/* A line of help during the first moments of a flight. */
+.hint {
+  position: fixed;
+  inset: auto 0 4.4rem 0; /* sits above the meter's labels */
+  margin: 0;
+  padding: 0 6rem;
+  text-align: center;
+  font-size: 1.2rem;
+  text-shadow: 0 1px 14px rgba(18, 20, 58, 0.95);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.hint.on { opacity: 1; }
+
+/* Screens: words set straight onto the sky, to the right of the lantern. */
+.screen {
+  position: fixed;
+  left: 44vw;
+  top: 50%;
+  width: min(31rem, 50vw);
+  transform: translateY(-50%);
+}
+
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: -5rem -6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(18, 20, 58, 0.6), rgba(18, 20, 58, 0));
+  pointer-events: none;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--paper);
+  text-shadow: 0 0 46px rgba(255, 183, 101, 0.5);
+}
+
+h1 {
+  font-size: clamp(6rem, 13vw, 10.5rem);
+  line-height: 0.82;
+  margin-bottom: 0.38em; /* room for the swashes under the word */
+  font-feature-settings: "ss06";
+}
+
+h2 {
+  font-size: clamp(3.4rem, 6vw, 4.8rem);
+  line-height: 0.95;
+  margin-bottom: 0.05em;
+}
+
+.screen p,
+.how {
+  margin: 0 0 0.85em;
+  max-width: 32rem;
+}
+
+.lede { font-size: 1.3rem; line-height: 1.42; }
+
+.how {
+  padding-left: 1.15em;
+  line-height: 1.7;
+}
+
+.how li::marker { color: var(--amber); }
+
+.note {
+  font-size: 0.97rem;
+  color: var(--paper-soft);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.5rem;
+  margin: 1.4rem 0 1.2rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  padding: 0.72em 1.55em;
+  border: 0;
+  border-radius: 99rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 6px 34px rgba(255, 183, 101, 0.38);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 44px rgba(255, 183, 101, 0.6);
+}
+
+.quiet {
+  padding: 0.72em 0.1em;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: rgba(251, 241, 220, 0.45);
+  text-underline-offset: 0.28em;
+}
+
+.quiet:hover { text-decoration-color: var(--amber); }
+
+button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+
+/* Language picker: each language in its own script. */
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1.1rem 0 0.2rem;
+}
+
+.language {
+  padding: 0.42em 1em;
+  border: 1px solid rgba(251, 241, 220, 0.4);
+  border-radius: 99rem;
+  background: rgba(18, 20, 58, 0.35);
+  color: var(--paper);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.language:hover { border-color: var(--amber); }
+
+.language[aria-pressed="true"] {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.listen-bar {
+  width: 15rem;
+  max-width: 100%;
+  height: 3px;
+  margin-top: 1.5rem;
+  border-radius: 3px;
+  background: var(--paper-faint);
+  overflow: hidden;
+}
+
+.listen-bar i {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Short laptop windows. */
+@media (max-height: 660px) {
+  body { font-size: 1rem; }
+  h1 { font-size: clamp(4.6rem, 10vw, 7rem); }
+  h2 { font-size: clamp(2.8rem, 5vw, 3.6rem); }
+  .lede { font-size: 1.13rem; }
+  .choices { margin: 0.9rem 0 0.8rem; }
+  .meter-track { height: 5.5rem; }
+}
+
+/* A phone held sideways: little height, so only the essentials. */
+@media (max-height: 480px) {
+  body { font-size: 0.95rem; }
+  h1 { font-size: 3.6rem; margin-bottom: 0.25em; }
+  h2 { font-size: 2.5rem; }
+  .lede { font-size: 1rem; }
+  .extra { display: none; }
+  .screen p, .how { margin-bottom: 0.5em; }
+  .how { line-height: 1.45; }
+  .choices { margin: 0.6rem 0 0.4rem; }
+  .languages { margin-top: 0.6rem; gap: 0.4rem; }
+  .language { font-size: 0.95rem; padding: 0.3em 0.85em; }
+  .hud { padding: 0.6rem 1rem; }
+  .tally { font-size: 1.6rem; }
+  .meter { left: 1rem; bottom: 0.8rem; }
+  .meter-track { height: 4rem; }
+  .hint { bottom: 3.4rem; font-size: 1rem; }
+}
+
+/* A phone held upright: the lantern floats above and the words sit below it, beside the meter. */
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  h1 { font-size: 4.4rem; margin-bottom: 0.3em; }
+  h2 { font-size: 2.9rem; }
+  .lede { font-size: 1.08rem; }
+  .extra { display: none; }
+  .screen {
+    left: 4.3rem;
+    right: 1.1rem;
+    top: auto;
+    bottom: 1.3rem;
+    width: auto;
+    transform: none;
+  }
+  .screen::before { inset: -3rem -2rem -2rem -5rem; }
+  .choices { gap: 0.1rem 1.2rem; margin: 0.9rem 0 0.6rem; }
+  .hud { padding: 0.9rem 1.1rem; }
+  .meter { left: 1.1rem; }
+  .hint { inset: 5.4rem 1.2rem auto 1.2rem; padding: 0; font-size: 1.05rem; }
+  .meter-label + .meter-label { max-width: 70vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
