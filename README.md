@@ -33,8 +33,8 @@ You can also play with spoken words in eleven languages, or with the space bar o
 - A phone will not share its microphone between the game's sound meter and the speech service. On an Android phone that
   first made word play dead, and after a first fix it was still dead for the opening 10 to 15 seconds of a flight. On a
   phone or tablet, word play now runs without the meter from the start, so there is no meter bar and no clap there.
-  This latest change has been tested with stand-ins only, not yet on a phone. On other devices the meter still lets go
-  of the microphone if it hears a voice but no words come back.
+  This has been confirmed on an Android phone. On other devices the meter still lets go of the microphone if it hears
+  a voice but no words come back.
 - Word play used to move one step per word. Speech services drop repeated words and answer late, so that was slow and
   frustrating. One word now keeps the lantern moving until "stop". This has been played with a real voice in English
   and is much better; "stop" may still land a step or two late.
@@ -61,3 +61,7 @@ node --test tests/world.test.js tests/steps.test.js tests/sound.test.js tests/wo
 ## How it was made
 
 Built with Claude Code.
+
+## Licence
+
+MIT. See the [LICENSE](LICENSE) file.
